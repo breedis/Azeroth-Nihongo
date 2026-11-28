@@ -113,11 +113,22 @@ local function TrySetFont(path, size)
   return ok
 end
 
+-- A font from another addon is only there while that addon is installed and loaded.
+-- Older clients accept a missing font file without complaint (and then draw boxes),
+-- so such fonts are skipped instead of tried.
+local function FontAvailable(path)
+  local owner = path:match("^Interface\\AddOns\\([^\\]+)\\")
+  if not owner or owner == ADDON then return true end
+  local loaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
+  return loaded and loaded(owner) and true or false
+end
+
 function ns.ApplyFont()
   local start = DB.fontIndex or 1
+  if not FontAvailable(FONTS[start] or "") then start = 1 end
   for n = 0, #FONTS - 1 do
     local idx = ((start - 1 + n) % #FONTS) + 1
-    if TrySetFont(FONTS[idx], DB.fontSize) then
+    if FontAvailable(FONTS[idx]) and TrySetFont(FONTS[idx], DB.fontSize) then
       ns.fontIdx = idx
       ns.fontPath = FONTS[idx]
       return
@@ -151,7 +162,12 @@ function ns.PreloadFont()
 end
 
 function ns.CycleFont()
-  DB.fontIndex = ((ns.fontIdx or 1) % #FONTS) + 1
+  local idx = ns.fontIdx or 1
+  for _ = 1, #FONTS do
+    idx = idx % #FONTS + 1
+    if FontAvailable(FONTS[idx]) then break end
+  end
+  DB.fontIndex = idx
   ns.ApplyFont()
   ns.Refresh()
   Print("Font: " .. (ns.fontPath or "default"))

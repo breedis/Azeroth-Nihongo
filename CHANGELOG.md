@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.4
+- Fixed boxes instead of Japanese in the windows after WoW Forever Japanese was
+  removed: its font was still chosen. Fonts from addons that are not loaded are now
+  skipped, and the addon falls back to its own font.
+
 ## 1.10.3
 - The JP button and the options are set up first at login, so a problem in another
   part of the addon can no longer hide them. Such a problem is now shown in the chat.
