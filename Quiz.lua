@@ -685,6 +685,15 @@ function ns.QuizAnswer(i)
         .. ns.KanaRomaji(t) .. "|r   |cff999999(" .. (ns.IsKatakana(t) and "hiragana " or "katakana ")
         .. "|r|cffffd100" .. other .. "|r|cff999999)|r",
     }
+    -- ぶ is ふ with ゛: show the plain kana a dakuten/handakuten sign is made from
+    -- (for combos like ぎゃ, the first sign).
+    local first = t:sub(1, 3)
+    local b = ns.KANA_BASE and ns.KANA_BASE[first]
+    if b then
+      lines[#lines + 1] = "|cffffffff" .. first .. "|r |cff999999=|r |cffffffff" .. b.base .. "|r |cff80c0ff["
+        .. ns.KanaRomaji(b.base) .. "]|r |cff999999+|r |cffffd100" .. (b.mark == "dakuten" and "゛" or "゜")
+        .. "|r |cff999999" .. b.mark .. "|r"
+    end
     if not ok and q.options[i] then
       lines[#lines + 1] = "|cff999999You picked|r " .. q.options[i] .. " |cff999999=|r "
         .. ns.KanaRomaji(q.options[i])

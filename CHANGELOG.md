@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.6
+- Kana quiz: after answering a sign with dakuten or handakuten, the plain kana it is
+  made from is shown too, e.g. "ぶ = ふ [fu] + ゛ dakuten".
+
 ## 1.10.5
 - Fixed a box instead of the kana in the first pop quiz after login: the big question
   text (size 30) was not loaded in advance. All text sizes the windows use are now
