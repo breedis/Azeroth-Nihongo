@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.7
+- Turning the addon off (JP button, /jp or the key binding) now also stops pop
+  quizzes until it is turned on again. "Pop quiz now" still works.
+
 ## 1.10.6
 - Kana quiz: after answering a sign with dakuten or handakuten, the plain kana it is
   made from is shown too, e.g. "ぶ = ふ [fu] + ゛ dakuten".

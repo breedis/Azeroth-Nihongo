@@ -676,11 +676,14 @@ function ns.Refresh()
 end
 
 local function OnOff(v) return v and "|cff80ff80on|r" or "|cffff8080off|r" end
+local function EnabledText(v)
+  return v and "|cff80ff80on|r" or "|cffff8080off|r |cff999999(no translations and no pop quizzes until it is on again)|r"
+end
 
 function ns.Toggle()
   DB.enabled = not DB.enabled
   ns.Refresh()
-  Print(OnOff(DB.enabled))
+  Print(EnabledText(DB.enabled))
 end
 AzerothNihongo_Toggle = ns.Toggle
 
@@ -754,7 +757,7 @@ SlashCmdList.AZEROTHNIHONGO = function(msg)
   if cmd == "" or cmd == "toggle" then
     ns.Toggle()
   elseif cmd == "on" or cmd == "off" then
-    DB.enabled = (cmd == "on"); ns.Refresh(); Print(OnOff(DB.enabled))
+    DB.enabled = (cmd == "on"); ns.Refresh(); Print(EnabledText(DB.enabled))
   elseif cmd == "button" and arg == "reset" then
     DB.showButton = true
     ns.ResetButton()

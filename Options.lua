@@ -32,7 +32,7 @@ local function AddCheck(key, label, getTable)
   y = y - 24
 end
 
-AddCheck("enabled", "Enabled (also: /jp, the JP button or a key binding)")
+AddCheck("enabled", "Enabled: translations and pop quizzes (also: /jp, the JP button or a key binding)")
 y = y - 6
 AddCheck("showKanji", "Show kanji")
 AddCheck("showKana", "Show hiragana / katakana")

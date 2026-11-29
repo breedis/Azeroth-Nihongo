@@ -52,6 +52,8 @@ end
 function ns.PopQuiz(reason)
   if not ns.DB then return false end
   local now = GetTime()
+  -- Turned off with the JP button or /jp: no pop quizzes (but "Pop quiz now" still works).
+  if reason ~= "manual" and not ns.DB.enabled then return false end
   if reason ~= "manual" and now - lastPop < MIN_GAP then return false end
   -- In an instance: quest/level pops are skipped, timed ones wait until you leave.
   if reason ~= "manual" and P().noInstance and InInstance() then return false end
@@ -76,7 +78,7 @@ function ns.PopQuiz(reason)
 end
 
 function ns.NextPopIn()
-  if not ns.DB or not P().enabled then return nil end
+  if not ns.DB or not P().enabled or not ns.DB.enabled then return nil end
   if due[1] then return math.max(0, due[1] - GetTime()) end
   if periodEnd then return math.max(0, periodEnd - GetTime()) end
 end
@@ -92,7 +94,7 @@ ticker:SetScript("OnUpdate", function(_, dt)
   acc = 0
   local p = P()
   local now = GetTime()
-  if not p.enabled then
+  if not p.enabled or not ns.DB.enabled then
     due, periodEnd = {}, nil
     return
   end
@@ -268,7 +270,9 @@ hint:SetText("Shift-click + or - to change by 5 steps.")
 local function StatusText()
   local p = P()
   local parts = {}
-  if p.enabled then
+  if not ns.DB.enabled then
+    parts[#parts + 1] = "Azeroth Nihongo is turned off, so there are no pop quizzes."
+  elseif p.enabled then
     parts[#parts + 1] = ("%s every %d min (%s)."):format(Times(p.count), p.interval,
       p.random and "random times" or "evenly spaced")
     local n = ns.NextPopIn()
