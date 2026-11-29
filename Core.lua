@@ -150,15 +150,17 @@ function ns.PreloadFont()
     preload:SetAlpha(0.01)
     preload.texts = {}
   end
-  for i, size in ipairs({ 12, 13, 15, 16, 18, 20, 24, 40, DB.fontSize }) do
+  -- Every size a window uses: a size that was never drawn before shows boxes the
+  -- first time (the quiz question is 30, the writing window 22 and 56).
+  for i, size in ipairs({ 10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 30, 40, 56, DB.fontSize }) do
     local fs = preload.texts[i] or preload:CreateFontString(nil, "OVERLAY")
     preload.texts[i] = fs
     fs:SetFont(ns.fontPath, size, "")
     fs:SetPoint("TOPLEFT", 0, -i * 30)
     fs:SetText("あいうえお アイウエオ ガギグ 日本語 漢字 ー")
   end
+  -- Kept shown (out of sight), so the game keeps these sizes ready.
   preload:Show()
-  if C_Timer then C_Timer.After(5, function() preload:Hide() end) end
 end
 
 function ns.CycleFont()

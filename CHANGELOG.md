@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.5
+- Fixed a box instead of the kana in the first pop quiz after login: the big question
+  text (size 30) was not loaded in advance. All text sizes the windows use are now
+  loaded at login, and the quiz draws its text once more after 1.5 seconds.
+
 ## 1.10.4
 - Fixed boxes instead of Japanese in the windows after WoW Forever Japanese was
   removed: its font was still chosen. Fonts from addons that are not loaded are now
