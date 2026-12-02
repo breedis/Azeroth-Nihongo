@@ -176,6 +176,8 @@ local function RedrawSoon()
     C_Timer.After(0.1, Redraw)
     C_Timer.After(0.6, Redraw)
     C_Timer.After(1.5, Redraw)
+    C_Timer.After(3, Redraw)
+    C_Timer.After(6, Redraw)
   end
 end
 

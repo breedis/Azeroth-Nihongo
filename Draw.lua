@@ -881,6 +881,22 @@ nextBtn:SetScript("OnClick", function()
   if not Advance(S.ch) then Next() end
 end)
 
+-- Like the quiz: text drawn before the font file has loaded shows as boxes, so it is
+-- set again a few times after the window opens.
+local function RedrawText()
+  if not W:IsShown() then return end
+  for _, f in ipairs(jpFonts) do
+    SetJP(f[1], f[2])
+    local t = f[1]:GetText()
+    if t then f[1]:SetText(t) end
+  end
+end
+W:SetScript("OnShow", function()
+  if C_Timer then
+    for _, d in ipairs({ 0.1, 0.6, 1.5, 3, 6 }) do C_Timer.After(d, RedrawText) end
+  end
+end)
+
 W:SetScript("OnHide", function()
   drawing, livePts, anim = false, nil, nil
   Clear(livePool)

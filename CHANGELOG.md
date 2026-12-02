@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.8
+- Fixed boxes instead of Japanese when a pop quiz opened right after login:
+  - the font is now loaded with text the game really draws (it was placed outside the
+    screen, where nothing is drawn), with every kana in every size the windows use;
+  - the writing window now draws its text again a few times after it opens, like the
+    quiz, which now does it for up to 6 seconds;
+  - no automatic pop quiz in the first minute after login.
+
 ## 1.10.7
 - Turning the addon off (JP button, /jp or the key binding) now also stops pop
   quizzes until it is turned on again. "Pop quiz now" still works.

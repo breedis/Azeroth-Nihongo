@@ -145,19 +145,30 @@ function ns.PreloadFont()
   if not ns.fontPath then return end
   if not preload then
     preload = CreateFrame("Frame", nil, UIParent)
+    -- On screen (bottom left corner) and nearly invisible: the game only loads a font
+    -- for text it actually draws, and text outside the screen is not drawn.
     preload:SetSize(1, 1)
-    preload:SetPoint("TOPLEFT", UIParent, "BOTTOMRIGHT", 100, -100)
-    preload:SetAlpha(0.01)
+    preload:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 0, 0)
+    preload:SetFrameStrata("BACKGROUND")
+    preload:SetAlpha(0.02)
     preload.texts = {}
   end
+  local all = {}
+  for c = 0x3041, 0x3096 do all[#all + 1] = c end -- hiragana
+  for c = 0x30A1, 0x30FC do all[#all + 1] = c end -- katakana
+  local chars = {}
+  for _, c in ipairs(all) do
+    chars[#chars + 1] = string.char(0xE3, 0x80 + math.floor((c - 0x3000) / 64), 0x80 + (c - 0x3000) % 64)
+  end
+  local sample = table.concat(chars) .. " 日本語 漢字"
   -- Every size a window uses: a size that was never drawn before shows boxes the
   -- first time (the quiz question is 30, the writing window 22 and 56).
   for i, size in ipairs({ 10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 30, 40, 56, DB.fontSize }) do
     local fs = preload.texts[i] or preload:CreateFontString(nil, "OVERLAY")
     preload.texts[i] = fs
     fs:SetFont(ns.fontPath, size, "")
-    fs:SetPoint("TOPLEFT", 0, -i * 30)
-    fs:SetText("あいうえお アイウエオ ガギグ 日本語 漢字 ー")
+    fs:SetPoint("BOTTOMLEFT", 0, 0)
+    fs:SetText(sample)
   end
   -- Kept shown (out of sight), so the game keeps these sizes ready.
   preload:Show()

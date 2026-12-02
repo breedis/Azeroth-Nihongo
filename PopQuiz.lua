@@ -5,8 +5,10 @@ local _, ns = ...
 local due = {}         -- GetTime() values when timed pop quizzes are due
 local periodEnd        -- when the current period ends and a new one is planned
 local waiting          -- a pop quiz that is waiting for combat to end
-local lastPop = -1e9
 local MIN_GAP = 60     -- seconds between two pop quizzes
+-- Counts as if a pop quiz just ran at login: none comes in the first minute, while the
+-- game is still loading (fonts too, so text could show as boxes).
+local lastPop = GetTime()
 
 local function P() return ns.DB.pop end
 
