@@ -71,7 +71,7 @@ You can set keys for all of this under Key Bindings → AddOns → Azeroth Nihon
 | `/jp shift` | only show while Shift is held |
 | `/jp below` | put the box below the tooltip |
 | `/jp size 18` | text size |
-| `/jp font` | next font (if kanji show as boxes) |
+| `/jp font` | next font: the game's ARHei (default), the bundled IPA font, ARKai |
 | `/jp say` · `/jp voice` · `/jp speak` | say the hovered word · next voice · say words on hover |
 | `/jp quiz` · `/jp kq` | quiz · kana quiz |
 | `/jp pop` · `/jp pop on\|off\|status` | pop quiz now · the pop quiz timer |

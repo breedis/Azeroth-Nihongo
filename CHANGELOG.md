@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.9
+- The default font is now the game's own ARHei.ttf. It comes with the game, so it is
+  ready at once and does not show boxes while a font file loads. The bundled IPA font
+  is still there: "Next font" or `/jp font` switches to it.
+
 ## 1.10.8
 - Fixed boxes instead of Japanese when a pop quiz opened right after login:
   - the font is now loaded with text the game really draws (it was placed outside the

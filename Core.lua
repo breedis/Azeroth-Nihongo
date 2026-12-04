@@ -63,12 +63,16 @@ local DEFAULTS = {
 }
 
 local FONTS = {
+  -- The game's own Chinese font is the default: it comes with the game, so it does not
+  -- show boxes while a font file from the addon folder loads. It has the kana, but a
+  -- few Japanese kanji forms may be missing or look Chinese; "Next font" then switches
+  -- to the bundled Japanese font.
+  "Fonts\\ARHei.ttf",
   "Interface\\AddOns\\" .. ADDON .. "\\Fonts\\japanese.ttf",          -- IPA UI Gothic
   "Interface\\AddOns\\WoWForeverJapanese\\Fonts\\ipagui.ttf",          -- same font, other addon
-  -- Fallbacks (Chinese), missing some Japanese characters. The Korean (2002.ttf) and
-  -- Taiwanese (bLEI00D.ttf) game fonts have no kana at all, so they are not listed.
+  -- The Korean (2002.ttf) and Taiwanese (bLEI00D.ttf) game fonts have no kana at all,
+  -- so they are not listed.
   "Fonts\\ARKai_T.ttf",
-  "Fonts\\ARHei.ttf",
 }
 ns.FONTS = FONTS
 
@@ -722,9 +726,9 @@ events:SetScript("OnEvent", function(self, _, name)
   AzerothNihongoDB = AzerothNihongoDB or {}
   DB = AzerothNihongoDB
   CopyDefaults(DEFAULTS, DB)
-  -- The font list changed (1.0.1, 1.5.1): start again from the Japanese font.
-  if DB.fontListVersion ~= 3 then
-    DB.fontListVersion = 3
+  -- The font list changed (1.0.1, 1.5.1, 1.10.9): start again from the first font.
+  if DB.fontListVersion ~= 4 then -- 1.10.9: the game's ARHei.ttf first
+    DB.fontListVersion = 4
     DB.fontIndex = 1
   end
   ns.DB = DB
@@ -738,7 +742,7 @@ events:SetScript("OnEvent", function(self, _, name)
   Try("options", function() if ns.RegisterOptions then ns.RegisterOptions() end end)
   Try("font preload", ns.PreloadFont)
   Try("untranslated words", function() if ns.MissingLoaded then ns.MissingLoaded() end end)
-  if not ns.fontIdx or ns.fontIdx > 2 then
+  if not ns.fontPath then
     Print("|cffff8080Japanese font not found|r - some characters may show as boxes. "
       .. "Quit the game completely and start it again (/reload does not pick up new files).")
   end
