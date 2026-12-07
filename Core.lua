@@ -145,6 +145,30 @@ end
 -- Draws some Japanese text with the font at login, out of sight, so the font file is
 -- loaded before the first quiz or popup needs it.
 local preload
+-- Draws Japanese text again so it shows the glyphs and not boxes. Text that was laid
+-- out before the font was ready keeps its boxes, and setting the same font and the same
+-- text again does nothing (the game skips it). So the text first gets a font one size
+-- bigger, and a moment later its real font and text back. entries: { {fs, size}, ... }
+function ns.ReflowText(entries, done)
+  if not ns.fontPath then return end
+  local saved = {}
+  for i, e in ipairs(entries) do
+    local fs, size = e[1], e[2]
+    saved[i] = fs:GetText()
+    fs:SetFont(ns.fontPath, size + 1, "")
+    if saved[i] then fs:SetText(saved[i] .. " ") end
+  end
+  local function back()
+    for i, e in ipairs(entries) do
+      local fs, size = e[1], e[2]
+      if fs:SetFont(ns.fontPath, size, "") == false then fs:SetFont("Fonts\\FRIZQT__.TTF", size, "") end
+      if saved[i] then fs:SetText(saved[i]) end
+    end
+    if done then done() end
+  end
+  if C_Timer then C_Timer.After(0.05, back) else back() end
+end
+
 function ns.PreloadFont()
   if not ns.fontPath then return end
   if not preload then

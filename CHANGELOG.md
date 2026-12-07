@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.10
+- Fixed boxes in the first pop quiz for real: the quiz and the writing window drew
+  their text again after opening, but with the same font and text, which the game
+  skips. They now switch the text to one size bigger for a moment and then back,
+  so it is really drawn again.
+
 ## 1.10.9
 - The default font is now the game's own ARHei.ttf. It comes with the game, so it is
   ready at once and does not show boxes while a font file loads. The bundled IPA font

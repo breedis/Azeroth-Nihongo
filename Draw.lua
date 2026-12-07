@@ -885,11 +885,7 @@ end)
 -- set again a few times after the window opens.
 local function RedrawText()
   if not W:IsShown() then return end
-  for _, f in ipairs(jpFonts) do
-    SetJP(f[1], f[2])
-    local t = f[1]:GetText()
-    if t then f[1]:SetText(t) end
-  end
+  ns.ReflowText(jpFonts)
 end
 W:SetScript("OnShow", function()
   if C_Timer then

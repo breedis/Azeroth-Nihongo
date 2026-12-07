@@ -155,21 +155,24 @@ end
 -- later draws it properly.
 local function Redraw()
   if not F:IsShown() then return end
+  local entries, colors = {}, {}
   for _, fs in ipairs({ title, itemName, question, sub, feedback }) do
-    JPFont(fs, fs.jpSize)
-    local t = fs:GetText()
-    if t then fs:SetText(t) end
+    entries[#entries + 1] = { fs, fs.jpSize }
   end
   for _, b in ipairs(answers) do
     if b:IsShown() then
       local fs = b:GetFontString()
-      local r, g, bl = fs:GetTextColor()
-      ButtonFont(b, b.jpSize or 15)
-      local t = b:GetText()
-      if t then b:SetText(t) end
-      fs:SetTextColor(r, g, bl)
+      colors[#colors + 1] = { b, fs, { fs:GetTextColor() } }
+      entries[#entries + 1] = { fs, b.jpSize or 15 }
     end
   end
+  ns.ReflowText(entries, function()
+    for _, c in ipairs(colors) do
+      local b, fs, col = c[1], c[2], c[3]
+      ButtonFont(b, b.jpSize or 15)
+      fs:SetTextColor(col[1], col[2], col[3])
+    end
+  end)
 end
 local function RedrawSoon()
   if C_Timer then
