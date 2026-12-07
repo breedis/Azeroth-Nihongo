@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.12
+- Boxes in the first pop quiz again: hiding the text while it was redrawn (1.10.11)
+  stopped the redraw from working. The text now stays visible and switches for a
+  moment to the same font without smoothing, which has the same size, so nothing
+  jumps. Redraws run during the first minute after a window first opens.
+
 ## 1.10.11
 - The text no longer jumps when the quiz or the writing window opens: the redraw is
   hidden while the size changes, and it only happens in the first seconds after each
