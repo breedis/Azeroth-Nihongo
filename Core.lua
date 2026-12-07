@@ -148,13 +148,17 @@ local preload
 -- Draws Japanese text again so it shows the glyphs and not boxes. Text that was laid
 -- out before the font was ready keeps its boxes, and setting the same font and the same
 -- text again does nothing (the game skips it). So the text first gets a font one size
--- bigger, and a moment later its real font and text back. entries: { {fs, size}, ... }
+-- bigger, and a moment later its real font and text back. It is hidden in between, so
+-- the size change is not seen. entries: { {fs, size}, ... }
 function ns.ReflowText(entries, done)
   if not ns.fontPath then return end
-  local saved = {}
+  local saved, alpha = {}, {}
   for i, e in ipairs(entries) do
     local fs, size = e[1], e[2]
     saved[i] = fs:GetText()
+    local a = fs:GetAlpha()
+    alpha[i] = type(a) == "number" and a or 1
+    fs:SetAlpha(0)
     fs:SetFont(ns.fontPath, size + 1, "")
     if saved[i] then fs:SetText(saved[i] .. " ") end
   end
@@ -163,10 +167,20 @@ function ns.ReflowText(entries, done)
       local fs, size = e[1], e[2]
       if fs:SetFont(ns.fontPath, size, "") == false then fs:SetFont("Fonts\\FRIZQT__.TTF", size, "") end
       if saved[i] then fs:SetText(saved[i]) end
+      fs:SetAlpha(alpha[i])
     end
     if done then done() end
   end
   if C_Timer then C_Timer.After(0.05, back) else back() end
+end
+
+-- Only needed while the font is new to the game: the first seconds after a window
+-- first opens in a session. Returns true while redraws should still be scheduled.
+local warmUntil = {}
+function ns.FontWarm(key)
+  local now = GetTime()
+  if not warmUntil[key] then warmUntil[key] = now + 8 end
+  return now < warmUntil[key]
 end
 
 function ns.PreloadFont()

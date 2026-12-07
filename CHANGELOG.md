@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.11
+- The text no longer jumps when the quiz or the writing window opens: the redraw is
+  hidden while the size changes, and it only happens in the first seconds after each
+  window first opens in a session (it ran on every new question before).
+
 ## 1.10.10
 - Fixed boxes in the first pop quiz for real: the quiz and the writing window drew
   their text again after opening, but with the same font and text, which the game

@@ -888,7 +888,7 @@ local function RedrawText()
   ns.ReflowText(jpFonts)
 end
 W:SetScript("OnShow", function()
-  if C_Timer then
+  if C_Timer and ns.FontWarm("draw") then
     for _, d in ipairs({ 0.1, 0.6, 1.5, 3, 6 }) do C_Timer.After(d, RedrawText) end
   end
 end)
