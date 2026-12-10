@@ -147,20 +147,30 @@ end
 local preload
 -- Draws Japanese text again so it shows the glyphs and not boxes. Text that was laid
 -- out before the font was ready keeps its boxes, and setting the same font and the same
--- text again does nothing (the game skips it). So the text first gets the same font
--- without smoothing (MONOCHROME), and a moment later the normal font back. Both have the
--- same size, so the text stays where it is; it must stay visible, as the game does not
--- lay out text it does not draw. entries: { {fs, size}, ... }
+-- text again does nothing (the game skips it), and neither does another size or style
+-- of the same font. What works is what "Next font" does: another font file. So the text
+-- gets another Japanese font for a moment, then its own font back. It stays visible, as
+-- the game does not lay out text it does not draw. entries: { {fs, size}, ... }
 local function Retext(fs, t)
   if t then fs:SetText(""); fs:SetText(t) end
 end
+-- The first other font in the list that is there (the bundled one when ARHei is used).
+local function OtherFont()
+  for _, path in ipairs(FONTS) do
+    if path ~= ns.fontPath and FontAvailable(path) then return path end
+  end
+end
+
 function ns.ReflowText(entries, done)
   if not ns.fontPath then return end
+  local other = OtherFont()
   local saved = {}
   for i, e in ipairs(entries) do
     local fs, size = e[1], e[2]
     saved[i] = fs:GetText()
-    fs:SetFont(ns.fontPath, size, "MONOCHROME")
+    if not other or fs:SetFont(other, size, "") == false then
+      fs:SetFont(ns.fontPath, size, "MONOCHROME")
+    end
     Retext(fs, saved[i])
   end
   local function back()

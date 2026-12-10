@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.13
+- Boxes in the first pop quiz: the redraw now does what pressing "Next font" did by
+  hand. The text gets another Japanese font file for a moment and then its own font
+  back; another size or style of the same font was not enough.
+- Tests are now in the `tests` folder (run with `tests\run.ps1`, needs Docker).
+
 ## 1.10.12
 - Boxes in the first pop quiz again: hiding the text while it was redrawn (1.10.11)
   stopped the redraw from working. The text now stays visible and switches for a

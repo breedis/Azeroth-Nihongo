@@ -8,5 +8,6 @@ ignore:
   - CURSEFORGE.md
   - PROJECT_NOTES.md
   - tools
+  - tests
   - .claude
   - .github
