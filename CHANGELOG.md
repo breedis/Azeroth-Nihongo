@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.14
+- The font is no longer loaded during the loading screen, but 3 seconds after it. A
+  font asked for while loading may stay as boxes for the whole session.
+- `/jp fontcheck` measures whether the Japanese font draws characters or boxes, and
+  shows the font of the quiz question.
+
 ## 1.10.13
 - Boxes in the first pop quiz: the redraw now does what pressing "Next font" did by
   hand. The text gets another Japanese font file for a moment and then its own font

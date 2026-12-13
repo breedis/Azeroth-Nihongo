@@ -174,6 +174,13 @@ local function Redraw()
     end
   end)
 end
+-- For /jp fontcheck: the font and width of the big question text.
+function ns.QuizFontInfo()
+  local path, size = question:GetFont()
+  return ("Quiz question: %s size %s, text \"%s\", width %.1f"):format(tostring(path), tostring(size),
+    tostring(question:GetText()), question:GetStringWidth() or 0)
+end
+
 local function RedrawSoon()
   if C_Timer and ns.FontWarm("quiz") then
     C_Timer.After(0.1, Redraw)

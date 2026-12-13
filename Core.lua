@@ -184,6 +184,34 @@ function ns.ReflowText(entries, done)
   if C_Timer then C_Timer.After(0.05, back) else back() end
 end
 
+-- /jp fontcheck: measures whether the Japanese font draws real characters or boxes.
+-- A box is as wide in every font, so ア drawn in the Japanese font is compared with ア
+-- drawn in the plain game font (which has no kana and shows a box).
+local checkFrame
+function ns.FontCheck()
+  if not checkFrame then
+    checkFrame = CreateFrame("Frame", nil, UIParent)
+    checkFrame:SetSize(1, 1)
+    checkFrame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 0, 0)
+    checkFrame:SetAlpha(0.02)
+    checkFrame.jp = checkFrame:CreateFontString(nil, "OVERLAY")
+    checkFrame.box = checkFrame:CreateFontString(nil, "OVERLAY")
+    checkFrame.jp:SetPoint("BOTTOMLEFT")
+    checkFrame.box:SetPoint("BOTTOMLEFT")
+  end
+  local lines = { "Font: " .. tostring(ns.fontPath) .. "  (font " .. tostring(ns.fontIdx) .. " of " .. #FONTS .. ")" }
+  for _, size in ipairs({ 16, 30 }) do
+    checkFrame.jp:SetFont(ns.fontPath or "Fonts\\FRIZQT__.TTF", size, "")
+    checkFrame.jp:SetText("アアアア")
+    checkFrame.box:SetFont("Fonts\\FRIZQT__.TTF", size, "")
+    checkFrame.box:SetText("アアアア")
+    lines[#lines + 1] = ("size %d: Japanese font %.1f, box %.1f"):format(size,
+      checkFrame.jp:GetStringWidth() or 0, checkFrame.box:GetStringWidth() or 0)
+  end
+  if ns.QuizFontInfo then lines[#lines + 1] = ns.QuizFontInfo() end
+  for _, l in ipairs(lines) do Print(l) end
+end
+
 -- Only needed while the font is new to the game: the first minute after a window
 -- first opens in a session. Returns true while redraws should still be scheduled.
 local warmUntil = {}
@@ -788,7 +816,18 @@ events:SetScript("OnEvent", function(self, _, name)
   Try("font", ns.ApplyFont)
   Try("button", CreateButton)
   Try("options", function() if ns.RegisterOptions then ns.RegisterOptions() end end)
-  Try("font preload", ns.PreloadFont)
+  -- The font preload waits until the loading screen is gone: a font asked for during
+  -- loading may stay as boxes for the whole session.
+  local loaded = CreateFrame("Frame")
+  loaded:RegisterEvent("PLAYER_ENTERING_WORLD")
+  loaded:SetScript("OnEvent", function(self)
+    self:UnregisterEvent("PLAYER_ENTERING_WORLD")
+    if C_Timer then
+      C_Timer.After(3, function() Try("font preload", ns.PreloadFont) end)
+    else
+      Try("font preload", ns.PreloadFont)
+    end
+  end)
   Try("untranslated words", function() if ns.MissingLoaded then ns.MissingLoaded() end end)
   if not ns.fontPath then
     Print("|cffff8080Japanese font not found|r - some characters may show as boxes. "
@@ -837,6 +876,8 @@ SlashCmdList.AZEROTHNIHONGO = function(msg)
     else
       Print("Give a size between 8 and 40, e.g. /jp size 18")
     end
+  elseif cmd == "fontcheck" then
+    ns.FontCheck()
   elseif cmd == "font" then
     ns.CycleFont(); ns.Test()
   elseif cmd == "voice" then
@@ -892,7 +933,7 @@ SlashCmdList.AZEROTHNIHONGO = function(msg)
     Print("/jp shift - only show while Shift is held")
     Print("/jp below - popup below/above the tooltip")
     Print("/jp size 18 - text size")
-    Print("/jp font - next font (if kanji show as boxes)")
+    Print("/jp font - next font (if kanji show as boxes),  /jp fontcheck - check if the font draws or shows boxes")
     Print("/jp say [word] - say the hovered word (or a given English word)")
     Print("/jp voice - next Japanese voice")
     Print("/jp speak - say hovered words automatically")
