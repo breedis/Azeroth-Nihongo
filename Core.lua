@@ -135,11 +135,16 @@ function ns.ApplyFont()
     if FontAvailable(FONTS[idx]) and TrySetFont(FONTS[idx], DB.fontSize) then
       ns.fontIdx = idx
       ns.fontPath = FONTS[idx]
+      ns.fontUnconfirmed = false
       return
     end
   end
-  text:SetFontObject(GameFontHighlight)
-  ns.fontIdx, ns.fontPath = nil, nil
+  -- No font could be confirmed. This happens at login, before the game has loaded its
+  -- fonts. Use the chosen font anyway (the plain game font has no kana either, so
+  -- nothing is lost); it is checked again after the loading screen.
+  ns.fontIdx, ns.fontPath = start, FONTS[start]
+  ns.fontUnconfirmed = true
+  text:SetFont(FONTS[start], DB.fontSize, "")
 end
 
 -- Draws some Japanese text with the font at login, out of sight, so the font file is
@@ -199,7 +204,8 @@ function ns.FontCheck()
     checkFrame.jp:SetPoint("BOTTOMLEFT")
     checkFrame.box:SetPoint("BOTTOMLEFT")
   end
-  local lines = { "Font: " .. tostring(ns.fontPath) .. "  (font " .. tostring(ns.fontIdx) .. " of " .. #FONTS .. ")" }
+  local lines = { "Font: " .. tostring(ns.fontPath) .. "  (font " .. tostring(ns.fontIdx) .. " of " .. #FONTS .. ")"
+    .. (ns.fontUnconfirmed and "  |cffff8080not confirmed|r" or "  confirmed") }
   for _, size in ipairs({ 16, 30 }) do
     checkFrame.jp:SetFont(ns.fontPath or "Fonts\\FRIZQT__.TTF", size, "")
     checkFrame.jp:SetText("アアアア")
@@ -822,17 +828,18 @@ events:SetScript("OnEvent", function(self, _, name)
   loaded:RegisterEvent("PLAYER_ENTERING_WORLD")
   loaded:SetScript("OnEvent", function(self)
     self:UnregisterEvent("PLAYER_ENTERING_WORLD")
-    if C_Timer then
-      C_Timer.After(3, function() Try("font preload", ns.PreloadFont) end)
-    else
+    local function afterLoading()
+      -- The font check at login can fail because the fonts are not loaded yet.
+      Try("font", ns.ApplyFont)
       Try("font preload", ns.PreloadFont)
+      if ns.fontUnconfirmed then
+        Print("|cffff8080Could not check the Japanese font|r - if you see boxes, press \"Next font\" "
+          .. "in the options or type /jp font.")
+      end
     end
+    if C_Timer then C_Timer.After(3, afterLoading) else afterLoading() end
   end)
   Try("untranslated words", function() if ns.MissingLoaded then ns.MissingLoaded() end end)
-  if not ns.fontPath then
-    Print("|cffff8080Japanese font not found|r - some characters may show as boxes. "
-      .. "Quit the game completely and start it again (/reload does not pick up new files).")
-  end
 end)
 
 ---------------------------------------------------------------------------

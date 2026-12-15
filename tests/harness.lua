@@ -1,6 +1,7 @@
 -- Minimal WoW API stubs for running the addon in plain Lua 5.1 (see tests/README.txt).
 ALLFS = {}
 local handlers = {}
+HANDLERS = handlers
 local frames = {}
 local function Obj(name)
   local o = { _shown = true, _scripts = {}, _name = name }
@@ -9,7 +10,7 @@ local function Obj(name)
   end })
   o.SetText = function(self, s) self._text = s end
   o.GetText = function(self) return rawget(self, "_text") end
-  o.SetFont = function() return true end
+  o.SetFont = function() if FONTS_REFUSE then return false end return true end
   o.GetFont = function() return nil end
   o.GetAlpha = function() return 1 end
   o.Show = function(self) local was = self._shown; self._shown = true; if rawget(self._scripts, "OnShow") then self._scripts.OnShow(self) end end

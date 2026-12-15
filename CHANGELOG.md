@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.15
+- Found the cause of the boxes after login (thanks to /jp fontcheck): the font check at
+  login failed for every font, because the game had not loaded its fonts yet, and the
+  addon was then left with no Japanese font until "Next font" was pressed. Now the
+  chosen font is used anyway and checked again after the loading screen.
+
 ## 1.10.14
 - The font is no longer loaded during the loading screen, but 3 seconds after it. A
   font asked for while loading may stay as boxes for the whole session.
