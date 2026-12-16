@@ -1,6 +1,6 @@
 -- At login the game refuses every font (not loaded yet): the saved font must still be
 -- used, and it is checked again after the loading screen.
-AzerothNihongoDB = { fontIndex = 2, fontListVersion = 4 }
+AzerothNihongoDB = { fontIndex = 2, fontListVersion = 5 }
 local timers = {}
 C_Timer = { After = function(d, f) timers[#timers + 1] = { d, f } end }
 FONTS_REFUSE = true

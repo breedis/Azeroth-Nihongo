@@ -1,4 +1,4 @@
--- Font choice: old saved data moves to ARHei; fonts of addons that are not loaded are skipped.
+-- Font choice: old saved data moves to ARHei (1.10.16); fonts of addons that are not loaded are skipped.
 AzerothNihongoDB = { fontIndex = 2, fontListVersion = 3 }
 IsAddOnLoaded = function(n) return n == "AzerothNihongo" end
 dofile(TEST_DIR .. "harness.lua")

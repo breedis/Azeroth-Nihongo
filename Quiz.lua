@@ -150,45 +150,11 @@ local function ApplyFonts()
   for _, b in ipairs(answers) do ButtonFont(b, 15) end
 end
 
--- The first time a font file is used after login the game may still be loading it,
--- and text drawn before that shows as boxes. Setting the font and text again a moment
--- later draws it properly.
-local function Redraw()
-  if not F:IsShown() then return end
-  local entries, colors = {}, {}
-  for _, fs in ipairs({ title, itemName, question, sub, feedback }) do
-    entries[#entries + 1] = { fs, fs.jpSize }
-  end
-  for _, b in ipairs(answers) do
-    if b:IsShown() then
-      local fs = b:GetFontString()
-      colors[#colors + 1] = { b, fs, { fs:GetTextColor() } }
-      entries[#entries + 1] = { fs, b.jpSize or 15 }
-    end
-  end
-  ns.ReflowText(entries, function()
-    for _, c in ipairs(colors) do
-      local b, fs, col = c[1], c[2], c[3]
-      ButtonFont(b, b.jpSize or 15)
-      fs:SetTextColor(col[1], col[2], col[3])
-    end
-  end)
-end
 -- For /jp fontcheck: the font and width of the big question text.
 function ns.QuizFontInfo()
   local path, size = question:GetFont()
   return ("Quiz question: %s size %s, text \"%s\", width %.1f"):format(tostring(path), tostring(size),
     tostring(question:GetText()), question:GetStringWidth() or 0)
-end
-
-local function RedrawSoon()
-  if C_Timer and ns.FontWarm("quiz") then
-    C_Timer.After(0.1, Redraw)
-    C_Timer.After(0.6, Redraw)
-    C_Timer.After(1.5, Redraw)
-    C_Timer.After(3, Redraw)
-    C_Timer.After(6, Redraw)
-  end
 end
 
 ---------------------------------------------------------------------------
@@ -645,7 +611,6 @@ local function ShowIntro(q, chars)
     if cur == q and q.intro and F:IsShown() then
       q.intro = nil
       ShowQuestion(q)
-      RedrawSoon()
     end
   end)
   if not ok then
@@ -658,7 +623,6 @@ function ns.QuizNext()
   local q = BuildQuestion()
   local chars = ns.WriteIntro and NewSigns(q) or {}
   if #chars > 0 then ShowIntro(q, chars) else ShowQuestion(q) end
-  RedrawSoon()
 end
 
 function ns.QuizAnswer(i)

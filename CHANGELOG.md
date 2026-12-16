@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.16
+- The addon always uses the font you chose. The game's font check is not reliable (it
+  refused ARHei, which works), so it no longer makes the addon switch to another font.
+- ARHei.ttf is the default again; saved settings move back to it once.
+- Removed the font switching right after a window opened (1.10.10 to 1.10.13): it was
+  aimed at the wrong cause and is not needed any more.
+
 ## 1.10.15
 - Found the cause of the boxes after login (thanks to /jp fontcheck): the font check at
   login failed for every font, because the game had not loaded its fonts yet, and the

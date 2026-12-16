@@ -128,67 +128,17 @@ local function FontAvailable(path)
 end
 
 function ns.ApplyFont()
-  local start = DB.fontIndex or 1
-  if not FontAvailable(FONTS[start] or "") then start = 1 end
-  for n = 0, #FONTS - 1 do
-    local idx = ((start - 1 + n) % #FONTS) + 1
-    if FontAvailable(FONTS[idx]) and TrySetFont(FONTS[idx], DB.fontSize) then
-      ns.fontIdx = idx
-      ns.fontPath = FONTS[idx]
-      ns.fontUnconfirmed = false
-      return
-    end
-  end
-  -- No font could be confirmed. This happens at login, before the game has loaded its
-  -- fonts. Use the chosen font anyway (the plain game font has no kana either, so
-  -- nothing is lost); it is checked again after the loading screen.
-  ns.fontIdx, ns.fontPath = start, FONTS[start]
-  ns.fontUnconfirmed = true
-  text:SetFont(FONTS[start], DB.fontSize, "")
+  -- Always the chosen font. Checking it at login is not reliable (the game may not have
+  -- loaded its fonts yet and refuses them all), so the check is only for /jp fontcheck.
+  local idx = DB.fontIndex or 1
+  if not FontAvailable(FONTS[idx] or "") then idx = 1 end
+  ns.fontIdx, ns.fontPath = idx, FONTS[idx]
+  ns.fontUnconfirmed = not TrySetFont(FONTS[idx], DB.fontSize)
 end
 
 -- Draws some Japanese text with the font at login, out of sight, so the font file is
 -- loaded before the first quiz or popup needs it.
 local preload
--- Draws Japanese text again so it shows the glyphs and not boxes. Text that was laid
--- out before the font was ready keeps its boxes, and setting the same font and the same
--- text again does nothing (the game skips it), and neither does another size or style
--- of the same font. What works is what "Next font" does: another font file. So the text
--- gets another Japanese font for a moment, then its own font back. It stays visible, as
--- the game does not lay out text it does not draw. entries: { {fs, size}, ... }
-local function Retext(fs, t)
-  if t then fs:SetText(""); fs:SetText(t) end
-end
--- The first other font in the list that is there (the bundled one when ARHei is used).
-local function OtherFont()
-  for _, path in ipairs(FONTS) do
-    if path ~= ns.fontPath and FontAvailable(path) then return path end
-  end
-end
-
-function ns.ReflowText(entries, done)
-  if not ns.fontPath then return end
-  local other = OtherFont()
-  local saved = {}
-  for i, e in ipairs(entries) do
-    local fs, size = e[1], e[2]
-    saved[i] = fs:GetText()
-    if not other or fs:SetFont(other, size, "") == false then
-      fs:SetFont(ns.fontPath, size, "MONOCHROME")
-    end
-    Retext(fs, saved[i])
-  end
-  local function back()
-    for i, e in ipairs(entries) do
-      local fs, size = e[1], e[2]
-      if fs:SetFont(ns.fontPath, size, "") == false then fs:SetFont("Fonts\\FRIZQT__.TTF", size, "") end
-      Retext(fs, saved[i])
-    end
-    if done then done() end
-  end
-  if C_Timer then C_Timer.After(0.05, back) else back() end
-end
-
 -- /jp fontcheck: measures whether the Japanese font draws real characters or boxes.
 -- A box is as wide in every font, so ア drawn in the Japanese font is compared with ア
 -- drawn in the plain game font (which has no kana and shows a box).
@@ -205,7 +155,7 @@ function ns.FontCheck()
     checkFrame.box:SetPoint("BOTTOMLEFT")
   end
   local lines = { "Font: " .. tostring(ns.fontPath) .. "  (font " .. tostring(ns.fontIdx) .. " of " .. #FONTS .. ")"
-    .. (ns.fontUnconfirmed and "  |cffff8080not confirmed|r" or "  confirmed") }
+    .. (ns.fontUnconfirmed and "  (the game's check said no, which can be wrong)" or "") }
   for _, size in ipairs({ 16, 30 }) do
     checkFrame.jp:SetFont(ns.fontPath or "Fonts\\FRIZQT__.TTF", size, "")
     checkFrame.jp:SetText("アアアア")
@@ -216,15 +166,6 @@ function ns.FontCheck()
   end
   if ns.QuizFontInfo then lines[#lines + 1] = ns.QuizFontInfo() end
   for _, l in ipairs(lines) do Print(l) end
-end
-
--- Only needed while the font is new to the game: the first minute after a window
--- first opens in a session. Returns true while redraws should still be scheduled.
-local warmUntil = {}
-function ns.FontWarm(key)
-  local now = GetTime()
-  if not warmUntil[key] then warmUntil[key] = now + 60 end
-  return now < warmUntil[key]
 end
 
 function ns.PreloadFont()
@@ -809,8 +750,8 @@ events:SetScript("OnEvent", function(self, _, name)
   DB = AzerothNihongoDB
   CopyDefaults(DEFAULTS, DB)
   -- The font list changed (1.0.1, 1.5.1, 1.10.9): start again from the first font.
-  if DB.fontListVersion ~= 4 then -- 1.10.9: the game's ARHei.ttf first
-    DB.fontListVersion = 4
+  if DB.fontListVersion ~= 5 then -- 1.10.9, 1.10.16: the game's ARHei.ttf first
+    DB.fontListVersion = 5
     DB.fontIndex = 1
   end
   ns.DB = DB
@@ -829,13 +770,8 @@ events:SetScript("OnEvent", function(self, _, name)
   loaded:SetScript("OnEvent", function(self)
     self:UnregisterEvent("PLAYER_ENTERING_WORLD")
     local function afterLoading()
-      -- The font check at login can fail because the fonts are not loaded yet.
       Try("font", ns.ApplyFont)
       Try("font preload", ns.PreloadFont)
-      if ns.fontUnconfirmed then
-        Print("|cffff8080Could not check the Japanese font|r - if you see boxes, press \"Next font\" "
-          .. "in the options or type /jp font.")
-      end
     end
     if C_Timer then C_Timer.After(3, afterLoading) else afterLoading() end
   end)

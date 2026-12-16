@@ -881,18 +881,6 @@ nextBtn:SetScript("OnClick", function()
   if not Advance(S.ch) then Next() end
 end)
 
--- Like the quiz: text drawn before the font file has loaded shows as boxes, so it is
--- set again a few times after the window opens.
-local function RedrawText()
-  if not W:IsShown() then return end
-  ns.ReflowText(jpFonts)
-end
-W:SetScript("OnShow", function()
-  if C_Timer and ns.FontWarm("draw") then
-    for _, d in ipairs({ 0.1, 0.6, 1.5, 3, 6 }) do C_Timer.After(d, RedrawText) end
-  end
-end)
-
 W:SetScript("OnHide", function()
   drawing, livePts, anim = false, nil, nil
   Clear(livePool)
