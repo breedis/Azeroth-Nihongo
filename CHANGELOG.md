@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.17
+- Kana quiz: when the sign has ゛ or ゜ (ば, ぺ, ぎゃ), all wrong answers have one too,
+  and when it has none, none of them have. The answer can no longer be guessed from
+  being the only "b" or the only plain sign. For the は row the other mark is often
+  one of the answers (ぺ asked: べ offered).
+
 ## 1.10.16
 - The addon always uses the font you chose. The game's font check is not reliable (it
   refused ARHei, which works), so it no longer makes the addon switch to another font.

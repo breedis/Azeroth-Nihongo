@@ -379,13 +379,29 @@ local function KanaDistractors(target, list)
       out[#out + 1] = k
     end
   end
-  local sim = ns.SimilarKana(target)
-  if #sim > 0 then try(sim[math.random(#sim)]) end
+  -- With ゛ or ゜ (ば, ぺ, ぎゃ) the wrong answers have marks too, and without, none
+  -- have: otherwise "the only b" or "the only one without a mark" gives the answer away.
+  local base = ns.KANA_BASE or {}
+  local function Marked(k) return base[k:sub(1, 3)] ~= nil end
+  local marked = Marked(target)
   local kata, combo = ns.IsKatakana(target), #target > 3
+  local function Fits(k) return ns.IsKatakana(k) == kata and (#k > 3) == combo and Marked(k) == marked end
+  local sim = ns.SimilarKana(target)
+  if #sim > 0 then
+    local k = sim[math.random(#sim)]
+    if Fits(k) then try(k) end
+  end
+  -- ぺ (pe) and べ (be) share their plain kana: the other mark is a good wrong answer.
+  local tb = base[target:sub(1, 3)]
+  if tb then
+    for k, b in pairs(base) do
+      if b.base == tb.base and b.mark ~= tb.mark then try(k .. target:sub(4)) end
+    end
+  end
   local function Same(src)
     local t = {}
     for _, k in ipairs(src) do
-      if ns.IsKatakana(k) == kata and (#k > 3) == combo then t[#t + 1] = k end
+      if Fits(k) then t[#t + 1] = k end
     end
     return t
   end
