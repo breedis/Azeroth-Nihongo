@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.2
+- Typing practice, Words mode: a "Show" button picks how the word is shown: kana only
+  (the default, easiest), kanji with the kana under it, or kanji only.
+
 ## 1.11.1
 - Typing practice has the same buttons as the quiz: "Mode" (kana, kanji, words,
   symbols) and "Kana" (hiragana, katakana, both). Kana follow the quiz's settings for

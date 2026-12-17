@@ -11,6 +11,9 @@ local MODES = { "kana", "kanji", "words", "symbols" }
 local MODE_LABEL = { kana = "Kana", kanji = "Kanji", words = "Words", symbols = "Symbols" }
 local KANAS = { "hira", "kata", "both" }
 local KANA_LABEL = { hira = "Hiragana", kata = "Katakana", both = "Both" }
+-- How a word is shown in Words mode: kana only (easiest), kanji with kana, or kanji.
+local SHOWS = { "kana", "both", "kanji" }
+local SHOW_LABEL = { kana = "Kana", both = "Kanji + kana", kanji = "Kanji" }
 local function IsKanaSet(set) return set == "hira" or set == "kata" or set == "both" end
 
 ---------------------------------------------------------------------------
@@ -217,9 +220,17 @@ local function Item(set, key)
       sub = ns.KanjiMeaning and ns.KanjiMeaning(key), many = #reads > 1 }
   elseif set == "words" then
     local e = ns.dict[key]
-    return { show = e.kanji or e.kana, answers = { Clean(e.kana) }, answer = e.kana,
+    local how = ns.DB.typeWords or "kana"
+    local show, sub = e.kana, ns.Label(key)
+    if e.kanji and how == "kanji" then
+      show = e.kanji
+    elseif e.kanji and how == "both" then
+      show = e.kanji
+      sub = "|cffffd100" .. e.kana .. "|r  " .. sub
+    end
+    return { show = show, answers = { Clean(e.kana) }, answer = e.kana,
       kata = ns.IsKatakana(e.kana), romaji = ns.Romaji and ns.Romaji(key) or ns.ToRomaji(e.kana),
-      keys = ns.KanaToKeys(e.kana), sub = ns.Label(key) }
+      keys = ns.KanaToKeys(e.kana), sub = sub }
   else
     return { show = key, answers = { key }, answer = key, symbol = true,
       romaji = SYMBOL_TYPE[key], keys = SYMBOL_TYPE[key], sub = SYMBOL_NOTE[key] }
@@ -395,8 +406,13 @@ local function ShowNext()
   title:SetText("打つ  |cffccccccTyping practice|r")
   local mode = IsKanaSet(S.set) and "kana" or S.set
   modeBtn:SetText("Mode: " .. MODE_LABEL[mode])
-  kanaBtn:SetText("Kana: " .. KANA_LABEL[ns.DB.typeKana or "both"] )
-  if mode == "kana" then kanaBtn:Enable() else kanaBtn:Disable() end
+  -- the second button: which kana in Kana mode, how words are shown in Words mode
+  if mode == "words" then
+    kanaBtn:SetText("Show: " .. SHOW_LABEL[ns.DB.typeWords or "kana"])
+  else
+    kanaBtn:SetText("Kana: " .. KANA_LABEL[ns.DB.typeKana or "both"])
+  end
+  if mode == "kana" or mode == "words" then kanaBtn:Enable() else kanaBtn:Disable() end
   shown:SetText("|cffffffff" .. S.item.show .. "|r")
   local note = S.item.sub or ""
   if S.set == "kanji" and S.item.many then note = note .. "  |cff999999(any reading counts)|r" end
@@ -502,6 +518,12 @@ modeBtn:SetScript("OnClick", function()
   ShowNext()
 end)
 kanaBtn:SetScript("OnClick", function()
+  if ns.DB.typeMode == "words" then
+    ns.DB.typeWords = Cycle(SHOWS, ns.DB.typeWords or "kana")
+    S.last = nil
+    ShowNext()
+    return
+  end
   ns.DB.typeKana = Cycle(KANAS, ns.DB.typeKana or "both")
   S.set, S.last = CurrentSet(), nil
   ShowNext()

@@ -32,6 +32,7 @@ local DEFAULTS = {
   typing = {},           -- typing practice per "set:item": { r = right, w = wrong, t }
   typeMode = "kana",     -- typing practice: "kana", "kanji", "words" or "symbols"
   typeKana = "both",     -- which kana in kana mode: "hira", "kata" or "both"
+  typeWords = "kana",    -- how words are shown: "kana", "both" (kanji + kana) or "kanji"
   fontSize = 16,
   maxWords = 8,
   fontIndex = 1,

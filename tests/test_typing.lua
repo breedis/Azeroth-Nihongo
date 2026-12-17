@@ -82,4 +82,18 @@ ns.DB.typing["hira:か"] = { r = 2, w = 1 }; ns.DB.typing["kata:か"] = { r = 1 
 ns.ToggleTyping()
 assert(ns.DB.typeMode == "kana" and ns.DB.typeKana == "hira" and ns.DB.typeSet == nil)
 assert(ns.DB.typing["hira:か"] == nil and ns.DB.typing["kana:か"].r >= 3, "stats moved")
+-- Words: shown as kana, kanji + kana or kanji
+ns.ToggleTyping("words")
+local kb
+for _, f in ipairs({ "kana", "both", "kanji" }) do
+  ns.DB.typeWords = f
+  for i = 1, 30 do
+    ns.ToggleTyping("words")
+    local e = ns.dict[S.key]
+    if f == "kana" then assert(S.item.show == e.kana, "kana only") end
+    if f == "kanji" and e.kanji then assert(S.item.show == e.kanji) end
+    if f == "both" and e.kanji then assert(S.item.show == e.kanji and S.item.sub:find(e.kana, 1, true)) end
+  end
+end
+ns.ToggleTyping()
 print("typing OK")
