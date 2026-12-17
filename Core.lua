@@ -5,6 +5,7 @@ BINDING_NAME_AZEROTHNIHONGO_TOGGLE = "Toggle Japanese words on/off"
 BINDING_NAME_AZEROTHNIHONGO_QUIZ = "Open/close the quiz"
 BINDING_NAME_AZEROTHNIHONGO_SPEAK = "Say the hovered word"
 BINDING_NAME_AZEROTHNIHONGO_LEXICON = "Open/close the lexicon"
+BINDING_NAME_AZEROTHNIHONGO_TYPING = "Open/close typing practice"
 
 local PREFIX = "|cffff7f7fAzeroth Nihongo|r: "
 local function Print(msg) DEFAULT_CHAT_FRAME:AddMessage(PREFIX .. msg) end
@@ -28,6 +29,8 @@ local DEFAULTS = {
   write = {},            -- writing practice per character: { r = clean, w = with misses, last, t }
   writeMode = "trace",   -- "trace", "hint" or "memory"
   writeSet = "hira",     -- what "Next" picks from: "hira", "kata" or "kanji"
+  typing = {},           -- typing practice per "set:item": { r = right, w = wrong, t }
+  typeSet = "hira",      -- "hira", "kata", "kanji", "words" or "symbols"
   fontSize = 16,
   maxWords = 8,
   fontIndex = 1,
@@ -662,6 +665,10 @@ local function CreateButton()
   button.label:SetPoint("CENTER")
 
   button:SetScript("OnClick", function(_, mouse)
+    if IsShiftKeyDown() and IsControlKeyDown() and mouse == "LeftButton" then
+      if ns.ToggleTyping then ns.ToggleTyping() end
+      return
+    end
     if IsShiftKeyDown() then return end
     if mouse == "MiddleButton" or IsAltKeyDown() then
       ns.ToggleLexicon()
@@ -688,6 +695,7 @@ local function CreateButton()
     GameTooltip:AddLine("Right-click: quiz", 1, 1, 1)
     GameTooltip:AddLine("Alt-click or middle-click: lexicon", 1, 1, 1)
     GameTooltip:AddLine("Ctrl-click: options", 1, 1, 1)
+    GameTooltip:AddLine("Ctrl+Shift-click: typing practice", 1, 1, 1)
     GameTooltip:AddLine("Shift-drag: move", 1, 1, 1)
     GameTooltip:Show()
   end)
@@ -853,6 +861,10 @@ SlashCmdList.AZEROTHNIHONGO = function(msg)
     elseif ns.LookupWord(arg) and ns.dict[ns.LookupWord(arg)].kanji then
       ns.WriteChar(ns.dict[ns.LookupWord(arg)].kanji)
     else ns.WriteChar(raw) end
+  elseif cmd == "type" or cmd == "typing" then
+    local set = ({ hira = "hira", hiragana = "hira", kata = "kata", katakana = "kata", kanji = "kanji",
+      words = "words", word = "words", symbols = "symbols", symbol = "symbols" })[arg]
+    if ns.ToggleTyping then ns.ToggleTyping(set) end
   elseif cmd == "missing" or cmd == "untranslated" then
     ns.ToggleMissing()
   elseif cmd == "pop" then
@@ -885,6 +897,7 @@ SlashCmdList.AZEROTHNIHONGO = function(msg)
     Print("/jp lex - lexicon  |  /jp chart - kana chart  |  /jp kanjilist  |  /jp words - your quiz words")
     Print("/jp pop - pop quiz now  |  /jp pop on|off|status - the timer")
     Print("/jp draw - writing practice  |  /jp draw hira|kata|kanji  |  /jp draw あ  |  /jp draw wolf")
+    Print("/jp type - typing practice (also Ctrl+Shift-click the JP button)  |  /jp type hira|kata|kanji|words|symbols")
     Print("/jp missing - words seen that have no translation yet")
     Print("/jp button - show/hide the button,  /jp button reset - show it and move it back")
     Print("/jp config - options")

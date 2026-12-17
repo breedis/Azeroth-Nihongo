@@ -11,4 +11,7 @@
   <Binding name="AZEROTHNIHONGO_LEXICON" category="ADDONS">
     AzerothNihongo_ToggleLexicon()
   </Binding>
+  <Binding name="AZEROTHNIHONGO_TYPING" category="ADDONS">
+    AzerothNihongo_ToggleTyping()
+  </Binding>
 </Bindings>

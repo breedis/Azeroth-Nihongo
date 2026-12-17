@@ -484,6 +484,8 @@ local function KanjiMeaning(ch)
   return text
 end
 
+ns.KanjiMeaning = KanjiMeaning
+
 local function SpeakText(ch)
   if IsKanji(ch) then return (ns.KanjiReadings(ch) or {})[1] end
   return ch

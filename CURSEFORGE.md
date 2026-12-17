@@ -40,6 +40,7 @@ The game stays in English, and you pick up about 1,900 words for the creatures, 
   - Every kanji with its readings.
   - Your words sorted into right, wrong and undiscovered, with practice for any list.
 - **Writing practice.** Draw kana and kanji with the mouse, stroke by stroke, like a practice sheet. Each stroke is checked for its place, shape, direction and order. Trace, hints only or from memory.
+- **Typing practice.** Write Japanese with the keyboard as on a computer: type romaji and it turns into kana as you type. Hiragana, katakana, kanji readings, words and symbols.
 - **Untranslated words** you meet are saved, so the dictionary can grow.
 - **Pronunciation** with the Japanese text-to-speech voice in Windows, if one is installed.
 

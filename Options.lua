@@ -91,6 +91,8 @@ local missBtn = SmallButton("Untranslated words", 160, function() ns.ToggleMissi
 missBtn:SetPoint("LEFT", resetBtn, "RIGHT", 8, 0)
 local writeBtn = SmallButton("Writing practice", 140, function() ns.ToggleWriting() end)
 writeBtn:SetPoint("LEFT", missBtn, "RIGHT", 8, 0)
+local typeBtn = SmallButton("Typing practice", 130, function() ns.ToggleTyping() end)
+typeBtn:SetPoint("LEFT", writeBtn, "RIGHT", 8, 0)
 
 local info = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
 info:SetPoint("TOPLEFT", 20, y - 32)

@@ -58,13 +58,14 @@ SlashCmdList = {}
 C_VoiceChat = { GetTtsVoices = function() return {} end }
 DEFAULT_CHAT_FRAME = { AddMessage = function() end }
 ns = {}
-for _, f in ipairs{"Kana.lua","Dictionary.lua","Dictionary_Items.lua","Dictionary_Senses.lua","Furigana.lua","Core.lua","Options.lua","Quiz.lua","PopQuiz.lua","Lexicon.lua","Missing.lua","Strokes.lua","Draw.lua"} do
+for _, f in ipairs{"Kana.lua","Dictionary.lua","Dictionary_Items.lua","Dictionary_Senses.lua","Furigana.lua","Core.lua","Options.lua","Quiz.lua","PopQuiz.lua","Lexicon.lua","Missing.lua","Strokes.lua","Draw.lua","Type.lua"} do
   assert(loadfile(ADDON_DIR .. f))("AzerothNihongo", ns)
 end
 -- windows start hidden, as in the game
 if _G.AzerothNihongoLexicon then _G.AzerothNihongoLexicon:Hide() end
 if _G.AzerothNihongoQuiz then _G.AzerothNihongoQuiz:Hide() end
 if _G.AzerothNihongoDraw then _G.AzerothNihongoDraw:Hide() end
+if _G.AzerothNihongoType then _G.AzerothNihongoType:Hide() end
 for _, f in ipairs(handlers.ADDON_LOADED) do f._scripts.OnEvent(f, "ADDON_LOADED", "AzerothNihongo") end
 function strip(s) if type(s) ~= "string" then return "" end return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 function find(pat) local out = {} for _, f in ipairs(ALLFS) do if rawget(f, "_text") and strip(f._text):find(pat) then out[#out + 1] = strip(f._text) end end return out end

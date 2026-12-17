@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.11.0
+- New: typing practice. Write Japanese with the keyboard the way it is typed on a
+  computer: type romaji and it turns into kana as you type (ka か, kya きゃ, kka っか,
+  nn ん, - ー, , 、). Choose hiragana, katakana, kanji (type a reading; any reading
+  counts), words or symbols (、。「」ー・ and small kana). Wrong answers show the keys to
+  press, and signs you get wrong come back more often.
+- Open it with Ctrl+Shift-click on the JP button, `/jp type` (or `/jp type kanji` ...),
+  "Typing practice" in the options or a key binding. Esc closes it.
+
 ## 1.10.17
 - Kana quiz: when the sign has ゛ or ゜ (ば, ぺ, ぎゃ), all wrong answers have one too,
   and when it has none, none of them have. The answer can no longer be guessed from
