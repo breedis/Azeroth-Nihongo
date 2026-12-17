@@ -71,4 +71,15 @@ end
 local r = 0
 for _, s in pairs(ns.DB.typing) do r = r + (s.r or 0) end
 assert(r == 200, "right answers recorded: " .. r)
+-- Mode and Kana buttons; old saved data (typeSet, hira:/kata: stats) is moved over
+ns.ToggleTyping("both"); assert(S.set == "both")
+ns.ToggleTyping("kata"); assert(S.set == "kata" and ns.DB.typeMode == "kana" and ns.DB.typeKana == "kata")
+ns.ToggleTyping("symbols"); assert(S.set == "symbols")
+for i = 1, 20 do assert(not ns.KANA_BASE[S.key] and S.key ~= "ぁ" and S.key ~= "っ", "small kana in symbols"); ns.ToggleTyping("symbols") ; ns.ToggleTyping("symbols") end
+ns.ToggleTyping()
+ns.DB.typeSet = "hira"; ns.DB.typeMode = nil
+ns.DB.typing["hira:か"] = { r = 2, w = 1 }; ns.DB.typing["kata:か"] = { r = 1 }
+ns.ToggleTyping()
+assert(ns.DB.typeMode == "kana" and ns.DB.typeKana == "hira" and ns.DB.typeSet == nil)
+assert(ns.DB.typing["hira:か"] == nil and ns.DB.typing["kana:か"].r >= 3, "stats moved")
 print("typing OK")

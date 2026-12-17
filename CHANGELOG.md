@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.1
+- Typing practice has the same buttons as the quiz: "Mode" (kana, kanji, words,
+  symbols) and "Kana" (hiragana, katakana, both). Kana follow the quiz's settings for
+  dakuten and combos.
+- Symbols are now only punctuation (、。「」ー・〜！？). Small kana (ゃ, ぁ ...) are left
+  out: on their own they look like the big ones, and they are typed inside words anyway.
+
 ## 1.11.0
 - New: typing practice. Write Japanese with the keyboard the way it is typed on a
   computer: type romaji and it turns into kana as you type (ka か, kya きゃ, kka っか,

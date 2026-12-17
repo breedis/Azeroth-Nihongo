@@ -6,8 +6,12 @@
 local _, ns = ...
 
 local DEFAULT_FONT = "Fonts\\FRIZQT__.TTF"
-local SETS = { "hira", "kata", "kanji", "words", "symbols" }
-local SET_LABEL = { hira = "Hiragana", kata = "Katakana", kanji = "Kanji", words = "Words", symbols = "Symbols" }
+-- Like the quiz: a mode, and for kana which kana.
+local MODES = { "kana", "kanji", "words", "symbols" }
+local MODE_LABEL = { kana = "Kana", kanji = "Kanji", words = "Words", symbols = "Symbols" }
+local KANAS = { "hira", "kata", "both" }
+local KANA_LABEL = { hira = "Hiragana", kata = "Katakana", both = "Both" }
+local function IsKanaSet(set) return set == "hira" or set == "kata" or set == "both" end
 
 ---------------------------------------------------------------------------
 -- Romaji -> kana, like a Japanese keyboard (IME)
@@ -154,14 +158,14 @@ end
 ---------------------------------------------------------------------------
 -- What to type
 ---------------------------------------------------------------------------
--- Symbols: punctuation and small kana, with the keys that type them.
+-- Symbols: Japanese punctuation, with the keys that type them. (Small kana like ゃ and
+-- ぁ are left out: alone they look like big ones, and they are typed inside words anyway.)
 local SYMBOLS = {
   { "、", "comma" }, { "。", "full stop" }, { "「", "opening quote" }, { "」", "closing quote" },
-  { "ー", "long vowel mark (katakana)" }, { "・", "middle dot (between foreign words)" },
-  { "〜", "wave dash" }, { "！", "exclamation mark" }, { "？", "question mark" },
-  { "っ", "small tsu: doubles the next sound" }, { "ゃ", "small ya" }, { "ゅ", "small yu" },
-  { "ょ", "small yo" }, { "ぁ", "small a" }, { "ぃ", "small i" }, { "ぅ", "small u" },
-  { "ぇ", "small e" }, { "ぉ", "small o" },
+  { "ー", "long vowel mark (in katakana words, e.g. ラーメン)" },
+  { "・", "middle dot (between foreign words)" },
+  { "〜", "wave dash (from ... to, or a drawn-out sound)" }, { "！", "exclamation mark" },
+  { "？", "question mark" },
 }
 local SYMBOL_NOTE = {}
 for _, s in ipairs(SYMBOLS) do SYMBOL_NOTE[s[1]] = s[2] end
@@ -175,11 +179,11 @@ local function IsKanji(ch) return (ch:byte(1) or 0) >= 0xE4 end
 
 local pools = {}
 local function Pool(set)
+  -- kana follow the quiz's kana settings (dakuten, combos), so they are not kept
+  if IsKanaSet(set) then return ns.KanaPool(set, ns.DB.quiz.kanaDakuten, ns.DB.quiz.kanaCombos) end
   if pools[set] then return pools[set] end
   local list = {}
-  if set == "hira" or set == "kata" then
-    list = ns.KanaPool(set, true, true)
-  elseif set == "kanji" then
+  if set == "kanji" then
     for ch in pairs(ns.STROKES or {}) do
       if IsKanji(ch) and #(ns.KanjiReadings(ch) or {}) > 0 then list[#list + 1] = ch end
     end
@@ -201,7 +205,7 @@ local function Clean(s) return ns.ToHira((s or ""):gsub("%s", "")) end
 -- The item to show, the answers that count (as hiragana), the answer to show and
 -- whether the typing should show as katakana.
 local function Item(set, key)
-  if set == "hira" or set == "kata" then
+  if IsKanaSet(set) then
     return { show = key, answers = { Clean(key) }, answer = key, kata = ns.IsKatakana(key),
       romaji = ns.KanaRomaji(key), keys = ns.KanaToKeys(key) }
   elseif set == "kanji" then
@@ -227,7 +231,7 @@ end
 ---------------------------------------------------------------------------
 local W = CreateFrame("Frame", "AzerothNihongoType", UIParent,
   BackdropTemplateMixin and "BackdropTemplate" or nil)
-W:SetSize(440, 330)
+W:SetSize(440, 350)
 W:SetPoint("CENTER", 0, 80)
 W:SetFrameStrata("DIALOG")
 W:SetClampedToScreen(true)
@@ -264,18 +268,30 @@ end
 
 local title = Text(18)
 title:SetPoint("TOP", 0, -20)
+
+local function Button(label, w)
+  local b = CreateFrame("Button", nil, W, "UIPanelButtonTemplate")
+  b:SetSize(w, 22)
+  b:SetText(label)
+  return b
+end
+-- Mode and kana buttons, as in the quiz
+local modeBtn = Button("", 160)
+modeBtn:SetPoint("TOPRIGHT", W, "TOP", -4, -46)
+local kanaBtn = Button("", 160)
+kanaBtn:SetPoint("TOPLEFT", W, "TOP", 4, -46)
 local score = Text(11)
-score:SetPoint("TOP", title, "BOTTOM", 0, -4)
+score:SetPoint("TOP", 0, -74)
 
 local shown = Text(40)
-shown:SetPoint("TOP", 0, -78)
+shown:SetPoint("TOP", 0, -100)
 local sub = Text(13)
 sub:SetPoint("TOP", shown, "BOTTOM", 0, -6)
 sub:SetWidth(400)
 
 local box = CreateFrame("EditBox", "AzerothNihongoTypeBox", W, "InputBoxTemplate")
 box:SetSize(260, 26)
-box:SetPoint("TOP", 0, -178)
+box:SetPoint("TOP", 0, -200)
 box:SetAutoFocus(false)
 box:SetMaxLetters(40)
 if box.SetJustifyH then box:SetJustifyH("CENTER") end
@@ -291,27 +307,54 @@ help:SetPoint("BOTTOM", 0, 48)
 help:SetWidth(400)
 help:SetText("|cff999999Type romaji, it turns into kana:  ka か  kya きゃ  kka っか  nn ん  - ー  , 、  . 。|r")
 
-local function Button(label, w)
-  local b = CreateFrame("Button", nil, W, "UIPanelButtonTemplate")
-  b:SetSize(w, 22)
-  b:SetText(label)
-  return b
-end
-local setBtn = Button("", 130)
-setBtn:SetPoint("BOTTOMLEFT", 22, 18)
-local hintBtn = Button("Hint", 80)
-hintBtn:SetPoint("LEFT", setBtn, "RIGHT", 6, 0)
-local sayBtn = Button("Say", 70)
-sayBtn:SetPoint("LEFT", hintBtn, "RIGHT", 6, 0)
+local hintBtn = Button("Hint", 100)
+hintBtn:SetPoint("BOTTOMLEFT", 22, 18)
+local sayBtn = Button("Say it", 100)
+sayBtn:SetPoint("BOTTOM", 0, 18)
 local nextBtn = Button("Next  >", 100)
 nextBtn:SetPoint("BOTTOMRIGHT", -22, 18)
 
 ---------------------------------------------------------------------------
 -- Practice
 ---------------------------------------------------------------------------
-local S = { set = "hira" } -- key, item, answered, last, session counts
+local S = { set = "hira" } -- set (what is asked now), key, item, answered, last
 local function Stats() return ns.DB.typing end
-local function StatKey(set, key) return set .. ":" .. key end
+local function StatGroup(set) return IsKanaSet(set) and "kana" or set end
+local function StatKey(set, key) return StatGroup(set) .. ":" .. key end
+
+-- The set asked now, from the saved mode and kana choice.
+local function CurrentSet()
+  local mode = ns.DB.typeMode
+  if not MODE_LABEL[mode] then mode = "kana" end
+  if mode == "kana" then
+    local k = ns.DB.typeKana
+    return KANA_LABEL[k] and k or "both"
+  end
+  return mode
+end
+
+-- Older versions kept one "typeSet" and counted hiragana and katakana apart.
+local function Migrate()
+  local db = ns.DB
+  if db.typeSet then
+    if db.typeSet == "hira" or db.typeSet == "kata" then
+      db.typeMode, db.typeKana = "kana", db.typeSet
+    elseif MODE_LABEL[db.typeSet] then
+      db.typeMode = db.typeSet
+    end
+    db.typeSet = nil
+  end
+  local moved = {}
+  for k, s in pairs(db.typing) do
+    local kana = k:match("^hira:(.*)") or k:match("^kata:(.*)")
+    if kana then moved[k] = kana end
+  end
+  for old, kana in pairs(moved) do
+    local s, t = db.typing[old], db.typing["kana:" .. kana] or {}
+    t.r, t.w, t.t = (t.r or 0) + (s.r or 0), (t.w or 0) + (s.w or 0), math.max(t.t or 0, s.t or 0)
+    db.typing["kana:" .. kana], db.typing[old] = t, nil
+  end
+end
 
 local function Pick()
   local list = Pool(S.set)
@@ -336,11 +379,11 @@ end
 local function UpdateScore()
   local right, all = 0, 0
   for k, s in pairs(Stats()) do
-    if k:find("^" .. S.set .. ":") then
+    if k:find("^" .. StatGroup(S.set) .. ":") then
       right = right + (s.r or 0); all = all + (s.r or 0) + (s.w or 0)
     end
   end
-  score:SetText(("|cffbbbbbb%s:  %d / %d right this far|r"):format(SET_LABEL[S.set], right, all))
+  score:SetText(("|cffbbbbbbRight: %d / %d|r"):format(right, all))
 end
 
 local function ShowNext()
@@ -350,7 +393,10 @@ local function ShowNext()
   S.item = Item(S.set, key)
   for _, f in ipairs(jpFonts) do SetJP(f[1], f[2]) end
   title:SetText("打つ  |cffccccccTyping practice|r")
-  setBtn:SetText("Set: " .. SET_LABEL[S.set])
+  local mode = IsKanaSet(S.set) and "kana" or S.set
+  modeBtn:SetText("Mode: " .. MODE_LABEL[mode])
+  kanaBtn:SetText("Kana: " .. KANA_LABEL[ns.DB.typeKana or "both"] )
+  if mode == "kana" then kanaBtn:Enable() else kanaBtn:Disable() end
   shown:SetText("|cffffffff" .. S.item.show .. "|r")
   local note = S.item.sub or ""
   if S.set == "kanji" and S.item.many then note = note .. "  |cff999999(any reading counts)|r" end
@@ -444,12 +490,20 @@ box:SetScript("OnEnterPressed", function()
 end)
 box:SetScript("OnEscapePressed", function() W:Hide() end)
 
-setBtn:SetScript("OnClick", function()
-  for i, s in ipairs(SETS) do
-    if s == S.set then S.set = SETS[i % #SETS + 1]; break end
+local function Cycle(list, cur)
+  for i, v in ipairs(list) do
+    if v == cur then return list[i % #list + 1] end
   end
-  ns.DB.typeSet = S.set
-  S.last = nil
+  return list[1]
+end
+modeBtn:SetScript("OnClick", function()
+  ns.DB.typeMode = Cycle(MODES, ns.DB.typeMode or "kana")
+  S.set, S.last = CurrentSet(), nil
+  ShowNext()
+end)
+kanaBtn:SetScript("OnClick", function()
+  ns.DB.typeKana = Cycle(KANAS, ns.DB.typeKana or "both")
+  S.set, S.last = CurrentSet(), nil
   ShowNext()
 end)
 hintBtn:SetScript("OnClick", function()
@@ -462,17 +516,18 @@ sayBtn:SetScript("OnClick", function() Say(); box:SetFocus() end)
 nextBtn:SetScript("OnClick", function() ShowNext() end)
 
 W:SetScript("OnShow", function()
-  S.set = ns.DB.typeSet or "hira"
-  if not SET_LABEL[S.set] then S.set = "hira" end
+  Migrate()
+  S.set = CurrentSet()
   ShowNext()
 end)
 W:SetScript("OnHide", function() box:ClearFocus() end)
 
+-- set: nil, "hira", "kata", "both" (kana) or "kanji", "words", "symbols"
 function ns.ToggleTyping(set)
   if not ns.DB then return end
-  if set and SET_LABEL[set] then
-    ns.DB.typeSet = set
-    if W:IsShown() then S.set = set; S.last = nil; ShowNext() return end
+  if set and (KANA_LABEL[set] or MODE_LABEL[set]) then
+    if KANA_LABEL[set] then ns.DB.typeMode, ns.DB.typeKana = "kana", set else ns.DB.typeMode = set end
+    if W:IsShown() then S.set, S.last = CurrentSet(), nil; ShowNext() return end
   end
   if W:IsShown() then W:Hide() else W:Show() end
 end

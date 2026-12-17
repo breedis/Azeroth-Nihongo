@@ -38,7 +38,7 @@ materials, places and spells of the game.
 - **Writing practice:** draw kana and kanji with the mouse, stroke by stroke, like on a practice sheet: grey strokes with a number where each one starts. Every stroke is checked for its place, shape, direction and order. Trace, hints only or from memory (`/jp draw`, or "Write" in the lexicon). New kana are written once before the quiz first asks them, and pop quizzes can ask you to write.
 - **Typing practice:** write Japanese with the keyboard, as on a computer: type romaji
   and it turns into kana as you type (ka か, kya きゃ, kka っか, - ー). Practise hiragana,
-  katakana, kanji (type a reading), words or symbols (、。「」ー and small kana).
+  katakana or both, kanji (type a reading), words or symbols (、。「」ー・).
   Ctrl+Shift-click the JP button or `/jp type`; Esc closes.
 - **Untranslated words:** names with words the dictionary does not know are noted, so they can be added later (`/jp missing`).
 - **Pronunciation:** uses the Japanese text-to-speech voice in Windows, if you have one installed.
@@ -82,7 +82,7 @@ You can set keys for all of this under Key Bindings → AddOns → Azeroth Nihon
 | `/jp pop` · `/jp pop on\|off\|status` | pop quiz now · the pop quiz timer |
 | `/jp lex` · `/jp chart` · `/jp kanjilist` · `/jp words` | lexicon and its tabs |
 | `/jp draw` · `/jp draw hira\|kata\|kanji` · `/jp draw 狼` · `/jp draw wolf` | writing practice |
-| `/jp type` · `/jp type hira\|kata\|kanji\|words\|symbols` | typing practice |
+| `/jp type` · `/jp type kana\|hira\|kata\|kanji\|words\|symbols` | typing practice |
 | `/jp missing` | words you have seen that have no translation yet |
 | `/jp button` · `/jp button reset` | show/hide the JP button · show it and move it back to the top middle |
 | `/jp config` | options |

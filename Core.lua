@@ -30,7 +30,8 @@ local DEFAULTS = {
   writeMode = "trace",   -- "trace", "hint" or "memory"
   writeSet = "hira",     -- what "Next" picks from: "hira", "kata" or "kanji"
   typing = {},           -- typing practice per "set:item": { r = right, w = wrong, t }
-  typeSet = "hira",      -- "hira", "kata", "kanji", "words" or "symbols"
+  typeMode = "kana",     -- typing practice: "kana", "kanji", "words" or "symbols"
+  typeKana = "both",     -- which kana in kana mode: "hira", "kata" or "both"
   fontSize = 16,
   maxWords = 8,
   fontIndex = 1,
@@ -862,7 +863,7 @@ SlashCmdList.AZEROTHNIHONGO = function(msg)
       ns.WriteChar(ns.dict[ns.LookupWord(arg)].kanji)
     else ns.WriteChar(raw) end
   elseif cmd == "type" or cmd == "typing" then
-    local set = ({ hira = "hira", hiragana = "hira", kata = "kata", katakana = "kata", kanji = "kanji",
+    local set = ({ hira = "hira", hiragana = "hira", kata = "kata", katakana = "kata", kana = "both", kanji = "kanji",
       words = "words", word = "words", symbols = "symbols", symbol = "symbols" })[arg]
     if ns.ToggleTyping then ns.ToggleTyping(set) end
   elseif cmd == "missing" or cmd == "untranslated" then
@@ -897,7 +898,7 @@ SlashCmdList.AZEROTHNIHONGO = function(msg)
     Print("/jp lex - lexicon  |  /jp chart - kana chart  |  /jp kanjilist  |  /jp words - your quiz words")
     Print("/jp pop - pop quiz now  |  /jp pop on|off|status - the timer")
     Print("/jp draw - writing practice  |  /jp draw hira|kata|kanji  |  /jp draw あ  |  /jp draw wolf")
-    Print("/jp type - typing practice (also Ctrl+Shift-click the JP button)  |  /jp type hira|kata|kanji|words|symbols")
+    Print("/jp type - typing practice (also Ctrl+Shift-click the JP button)  |  /jp type kana|hira|kata|kanji|words|symbols")
     Print("/jp missing - words seen that have no translation yet")
     Print("/jp button - show/hide the button,  /jp button reset - show it and move it back")
     Print("/jp config - options")
